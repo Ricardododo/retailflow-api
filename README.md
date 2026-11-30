@@ -9,3 +9,11 @@ The project is being developed with Java 21 and Spring Boot, following clean cod
 🟡 **Planning and preparation**
 
 The project is currently in the planning and preparation phase. Requirements, business rules and repository organization are being defined before implementation begins.
+
+## Project Goal
+
+The goal of RetailFlow API is to provide a centralized backend solution for managing the main operations of a retail business.
+
+The API aims to simplify product and inventory management, customer registration and order processing through a structured REST interface.
+
+The project also focuses on applying professional backend development practices, including modular architecture, data validation, security, automated testing and API documentation.
