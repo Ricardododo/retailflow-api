@@ -17,3 +17,15 @@ The goal of RetailFlow API is to provide a centralized backend solution for mana
 The API aims to simplify product and inventory management, customer registration and order processing through a structured REST interface.
 
 The project also focuses on applying professional backend development practices, including modular architecture, data validation, security, automated testing and API documentation.
+
+## Planned Features
+
+The API is planned to include the following features:
+
+- **Product Management:** Create, retrieve, update and manage products.
+- **Category Management:** Organize products into categories.
+- **Inventory Management:** Track stock levels, stock movements and product reservations.
+- **Customer Management:** Register and manage customer information.
+- **Order Management:** Create, retrieve, confirm and cancel customer orders.
+- **Authentication and Authorization:** Secure API access using API Keys and JWT-based authentication.
+- **Data Import and Export:** Import and export company data using JSON files.
