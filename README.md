@@ -29,3 +29,28 @@ The API is planned to include the following features:
 - **Order Management:** Create, retrieve, confirm and cancel customer orders.
 - **Authentication and Authorization:** Secure API access using API Keys and JWT-based authentication.
 - **Data Import and Export:** Import and export company data using JSON files.
+
+## Tech Stack
+
+The project is planned to use the following technologies and tools:
+
+- **Language:** Java 21
+- **Framework:** Spring Boot
+- **Database:** PostgreSQL
+- **Architecture:** Hexagonal Architecture
+- **Build Tool:** Maven
+- **Testing:** JUnit 5 and Mockito
+- **API Documentation:** OpenAPI and Swagger
+- **Version Control:** Git and GitHub
+
+## Architecture
+
+The project will follow a pragmatic **Hexagonal Architecture (Ports and Adapters)** approach to separate business logic from external technologies and infrastructure.
+
+The main objective is to achieve:
+
+- Clear separation of responsibilities.
+- Maintainable and modular code.
+- Independent business logic.
+- Easier unit testing.
+- Reduced coupling between application layers.
