@@ -91,4 +91,4 @@ Testing will be an essential part of the development process to ensure reliabili
 Junior Java Backend Developer in training.
 
 - **GitHub:** [Ricardododo](https://github.com/Ricardododo)
-- **LinkedIn:** [Ricardo Hernández](https://www.linkedin.com/in/ricard%C3%B3-hern%C3%A1ndez-fa/)
+- **LinkedIn:** [Ricardo Hernández](https://www.linkedin.com/in/ricardo-hernandez-fa/)
