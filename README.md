@@ -83,3 +83,12 @@ Planned testing tools:
 - **Mockito:** Mocking dependencies and isolating application components.
 
 Testing will be an essential part of the development process to ensure reliability and maintainability.
+
+## Author
+
+**Ricardo Hernández**
+
+Junior Java Backend Developer in training.
+
+- **GitHub:** [Ricardododo](https://github.com/Ricardododo)
+- **LinkedIn:** [Ricardo Hernández](https://www.linkedin.com/in/ricard%C3%B3-hern%C3%A1ndez-fa/)
