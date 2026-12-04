@@ -64,3 +64,11 @@ The API will implement a two-layer authentication and authorization mechanism:
 - **Role-Based Access Control:** Access to business operations will depend on the user's role and company membership.
 
 Sensitive credentials will be handled securely and will not be committed to the repository.
+
+## API Documentation
+
+The API will follow a **Contract-First** approach using the OpenAPI Specification.
+
+The API contract will be defined in a YAML file before endpoint implementation begins.
+
+Swagger UI will be used to visualize and explore the API documentation during development.
