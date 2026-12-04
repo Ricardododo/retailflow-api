@@ -72,3 +72,14 @@ The API will follow a **Contract-First** approach using the OpenAPI Specificatio
 The API contract will be defined in a YAML file before endpoint implementation begins.
 
 Swagger UI will be used to visualize and explore the API documentation during development.
+
+## Testing
+
+The project will include automated tests to verify application behavior and business rules.
+
+Planned testing tools:
+
+- **JUnit 5:** Unit and integration testing.
+- **Mockito:** Mocking dependencies and isolating application components.
+
+Testing will be an essential part of the development process to ensure reliability and maintainability.
