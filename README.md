@@ -54,3 +54,13 @@ The main objective is to achieve:
 - Independent business logic.
 - Easier unit testing.
 - Reduced coupling between application layers.
+
+## Security
+
+The API will implement a two-layer authentication and authorization mechanism:
+
+- **API Key Authentication:** Each company will have its own API Key to identify the organization consuming the API.
+- **JWT Authentication:** Users will authenticate using JSON Web Tokens (JWT) to establish their identity and permissions.
+- **Role-Based Access Control:** Access to business operations will depend on the user's role and company membership.
+
+Sensitive credentials will be handled securely and will not be committed to the repository.
