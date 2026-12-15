@@ -42,6 +42,9 @@ The project is planned to use the following technologies and tools:
 - **Testing:** JUnit 5 and Mockito
 - **API Documentation:** OpenAPI and Swagger
 - **Version Control:** Git and GitHub
+- **Persistence:** Spring Data JPA and Hibernate
+- **Database Migrations:** Flyway
+- **Containerization:** Docker and Docker Compose
 
 ## Local Setup
 
