@@ -43,6 +43,34 @@ The project is planned to use the following technologies and tools:
 - **API Documentation:** OpenAPI and Swagger
 - **Version Control:** Git and GitHub
 
+## Local Setup
+
+Prerequisites: Java 21, Docker Desktop and Maven (the Maven wrapper is included).
+
+1. Create your local environment file (it is ignored by Git):
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Set your own value for `DB_PASSWORD` in `.env`.
+
+3. Start PostgreSQL:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+4. Start the API:
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+Docker Compose and Spring Boot both read the same `.env` file, so the credentials always match. In production, provide `DB_PASSWORD` as a real environment variable instead; environment variables take precedence over `.env`.
+
+> **Note:** `POSTGRES_PASSWORD` is only applied the first time the PostgreSQL volume is created. Changing `.env` afterwards does not change the password of an existing database.
+
 ## Architecture
 
 The project will follow a pragmatic **Hexagonal Architecture (Ports and Adapters)** approach to separate business logic from external technologies and infrastructure.

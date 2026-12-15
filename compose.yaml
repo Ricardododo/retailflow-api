@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: retailflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: retailflow
+      POSTGRES_USER: retailflow_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - retailflow_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  retailflow_postgres_data:
