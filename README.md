@@ -69,7 +69,12 @@ Prerequisites: Java 21, Docker Desktop and Maven (the Maven wrapper is included)
    ```powershell
    .\mvnw.cmd spring-boot:run
    ```
+5. Check PostgreSQL status:
 
+   ```powershell
+   docker compose ps
+   ```
+   
 Docker Compose and Spring Boot both read the same `.env` file, so the credentials always match. In production, provide `DB_PASSWORD` as a real environment variable instead; environment variables take precedence over `.env`.
 
 > **Note:** `POSTGRES_PASSWORD` is only applied the first time the PostgreSQL volume is created. Changing `.env` afterwards does not change the password of an existing database.
