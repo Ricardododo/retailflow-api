@@ -74,6 +74,11 @@ Prerequisites: Java 21, Docker Desktop and Maven (the Maven wrapper is included)
    ```powershell
    docker compose ps
    ```
+6. Stop PostgreSQL:
+
+   ```powershell
+   docker compose down
+   ```
    
 Docker Compose and Spring Boot both read the same `.env` file, so the credentials always match. In production, provide `DB_PASSWORD` as a real environment variable instead; environment variables take precedence over `.env`.
 
