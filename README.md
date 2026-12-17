@@ -84,6 +84,26 @@ Docker Compose and Spring Boot both read the same `.env` file, so the credential
 
 > **Note:** `POSTGRES_PASSWORD` is only applied the first time the PostgreSQL volume is created. Changing `.env` afterwards does not change the password of an existing database.
 
+## Environment Variables
+
+RetailFlow API uses external environment variables to configure database credentials and connection details.
+
+| Variable | Description | Required |
+|---|---|---|
+| `DB_PASSWORD` | PostgreSQL password | Yes |
+| `DB_URL` | PostgreSQL JDBC connection URL (production) | Production |
+| `DB_USERNAME` | PostgreSQL username (production) | Production |
+| `SPRING_PROFILES_ACTIVE` | Active Spring Boot profile (`dev` or `prod`) | No |
+
+### Spring Boot Profiles
+
+- `dev`: Default profile for local development. Connects to the local PostgreSQL database.
+- `prod`: Uses externally provided database connection details.
+
+To activate the production profile, set `SPRING_PROFILES_ACTIVE=prod`.
+
+Never commit `.env` or real credentials to the repository. Use `.env.example` as a reference for the required configuration.
+
 ## Architecture
 
 The project will follow a pragmatic **Hexagonal Architecture (Ports and Adapters)** approach to separate business logic from external technologies and infrastructure.
