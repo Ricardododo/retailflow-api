@@ -6,7 +6,7 @@ The project is planned to be built with Java 21 and Spring Boot, following clean
 
 ## Project Status
 
-🟡 **Planning and preparation**
+🟢 **Technical foundation completed — ready for functional development**
 
 The project is currently in the planning and preparation phase. Requirements, business rules and repository organization are being defined before implementation begins.
 
@@ -32,7 +32,7 @@ The API is planned to include the following features:
 
 ## Tech Stack
 
-The project is planned to use the following technologies and tools:
+The project uses the following technologies and tools:
 
 - **Language:** Java 21
 - **Framework:** Spring Boot
