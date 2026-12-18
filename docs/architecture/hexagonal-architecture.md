@@ -94,4 +94,30 @@ Responsibilities:
 
 Packages:
 
-- `
+- `infrastructure.adapter.in.web`: REST controllers and other inbound adapters.
+- `infrastructure.adapter.out.persistence`: database and persistence adapters.
+- `infrastructure.config`: technical configuration.
+
+## 4. Dependency Rules
+
+The architecture follows these dependency rules:
+
+- The Domain layer must not depend on Application or Infrastructure.
+- The Application layer depends on the Domain layer and its own ports.
+- The Infrastructure layer implements the ports defined by the inner layers.
+- Infrastructure details must not leak into business logic.
+- Dependencies point towards the inner layers.
+
+## 5. Architecture Principles
+
+- Business logic remains independent of frameworks and databases.
+- Application use cases are exposed through input ports.
+- External dependencies are accessed through output ports.
+- Adapters implement the communication with external systems.
+- The architecture remains pragmatic and avoids unnecessary complexity.
+
+## 6. Current Scope
+
+This package structure establishes the technical foundation for future development.
+
+Business entities, application use cases, REST endpoints and persistence implementations will be introduced incrementally as functional requirements are implemented.
