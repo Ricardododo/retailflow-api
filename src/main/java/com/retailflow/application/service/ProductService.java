@@ -50,7 +50,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             BigDecimal price
     ) {
         Product product = repositoryPort
-                .findByCompanyIdAndID(companyId, productId)
+                .findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
         product.update(name, description, price);
@@ -64,7 +64,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             UUID productId
     ) {
         Product product = repositoryPort
-                .findByCompanyIdAndID(companyId, productId)
+                .findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
         product.deactivate();

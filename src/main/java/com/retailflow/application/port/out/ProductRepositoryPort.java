@@ -9,7 +9,7 @@ public interface ProductRepositoryPort {
 
     Product save(Product product);
 
-    Optional<Product> findByCompanyIdAndID(UUID companyId, UUID productId);
+    Optional<Product> findByCompanyIdAndId(UUID companyId, UUID productId);
 
     boolean existsByCompanyIdAndSku(UUID companyId, String sku);
 }

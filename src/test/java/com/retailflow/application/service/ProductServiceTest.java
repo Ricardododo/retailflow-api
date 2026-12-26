@@ -88,7 +88,7 @@ public class ProductServiceTest {
                 true
         );
 
-        when(productRepository.findByCompanyIdAndID(companyId, productId))
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
                 .thenReturn(Optional.of(product));
 
         when(productRepository.save(product)).thenReturn(product);
@@ -110,7 +110,7 @@ public class ProductServiceTest {
 
     @Test
     void shouldThrowExceptionWhenUpdatingNonExistingProduct() {
-        when(productRepository.findByCompanyIdAndID(companyId, productId))
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
                 .thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () ->
@@ -138,7 +138,7 @@ public class ProductServiceTest {
                 true
         );
 
-        when(productRepository.findByCompanyIdAndID(companyId, productId))
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
                 .thenReturn(Optional.of(product));
 
         productService.deactivateProduct(companyId, productId);
@@ -149,7 +149,7 @@ public class ProductServiceTest {
 
     @Test
     void shouldThrowExceptionWhenDeactivatingNonExistingProduct() {
-        when(productRepository.findByCompanyIdAndID(companyId, productId))
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
                 .thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () ->
