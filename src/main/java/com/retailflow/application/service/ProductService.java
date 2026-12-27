@@ -1,15 +1,18 @@
 package com.retailflow.application.service;
 
-import com.retailflow.application.port.in.CreateProductUseCase;
-import com.retailflow.application.port.in.DeactivateProductUseCase;
-import com.retailflow.application.port.in.UpdateProductUseCase;
+import com.retailflow.application.exception.DuplicateProductSkuException;
+import com.retailflow.application.exception.ProductNotFoundException;
+import com.retailflow.application.port.in.*;
 import com.retailflow.application.port.out.ProductRepositoryPort;
 import com.retailflow.domain.model.Product;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.List;
 
-public class ProductService implements CreateProductUseCase, UpdateProductUseCase, DeactivateProductUseCase {
+@Service
+public class ProductService implements CreateProductUseCase, UpdateProductUseCase, DeactivateProductUseCase, ListProductsUseCase, GetProductByIdUseCase {
 
     private final ProductRepositoryPort repositoryPort;
 
@@ -26,7 +29,9 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             BigDecimal price
     ) {
         if (repositoryPort.existsByCompanyIdAndSku(companyId, sku)){
-            throw new IllegalArgumentException("A product with this SKU already exists for the company");
+            throw new DuplicateProductSkuException(
+                    "A product with this SKU already exists for the company"
+            );
         }
 
         Product product = new Product(
@@ -51,7 +56,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
     ) {
         Product product = repositoryPort
                 .findByCompanyIdAndId(companyId, productId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
         product.update(name, description, price);
 
@@ -65,10 +70,21 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
     ) {
         Product product = repositoryPort
                 .findByCompanyIdAndId(companyId, productId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
         product.deactivate();
 
         repositoryPort.save(product);
+    }
+
+    @Override
+    public List<Product> listProducts(UUID companyId) {
+        return repositoryPort.findAllByCompanyId(companyId);
+    }
+
+    @Override
+    public Product getProductById(UUID companyId, UUID productId) {
+        return repositoryPort.findByCompanyIdAndId(companyId, productId)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
     }
 }

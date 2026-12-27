@@ -1,0 +1,64 @@
+package com.retailflow.infrastructure.adapter.in.web;
+
+import com.retailflow.application.exception.DuplicateProductSkuException;
+import com.retailflow.application.exception.ProductNotFoundException;
+import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DuplicateProductSkuException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateProductSku(
+            DuplicateProductSkuException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, "PRODUCT_SKU_DUPLICATE", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleProductNotFound(
+            ProductNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "PRODUCT_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationErrors(
+            MethodArgumentNotValidException exception
+    ) {
+        String message = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .distinct()
+                .reduce((first, second) -> first + "; " + second)
+                .orElse("Invalid request");
+
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(400, "VALIDATION_ERROR", message));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
+            IllegalArgumentException exception
+    ) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(400, "BAD_REQUEST", exception.getMessage()));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpectedError() {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(
+                        500,
+                        "INTERNAL_SERVER_ERROR",
+                        "An unexpected error occurred"
+                ));
+    }
+}

@@ -4,6 +4,7 @@ import com.retailflow.application.port.out.ProductRepositoryPort;
 import com.retailflow.domain.model.Product;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,5 +34,13 @@ public class ProductPersistenceAdapter implements ProductRepositoryPort {
     @Override
     public boolean existsByCompanyIdAndSku(UUID companyId, String sku) {
         return productJpaRepository.existsByCompanyIdAndSku(companyId, sku);
+    }
+
+    @Override
+    public List<Product> findAllByCompanyId(UUID companyId) {
+        return productJpaRepository.findAllByCompanyId(companyId)
+                .stream()
+                .map(ProductMapper::toDomain)
+                .toList();
     }
 }

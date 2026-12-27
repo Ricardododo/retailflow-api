@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -157,5 +158,77 @@ public class ProductServiceTest {
         );
 
         verify(productRepository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void shouldListProductsForCompany() {
+        Product firstProduct = new Product(
+                UUID.randomUUID(),
+                companyId,
+                "SKU-001",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                true
+        );
+
+        Product secondProduct = new Product(
+                UUID.randomUUID(),
+                companyId,
+                "SKU-002",
+                "Keyboard",
+                "Mechanical keyboard",
+                new BigDecimal("79.99"),
+                true
+        );
+
+        List<Product> products = List.of(firstProduct, secondProduct);
+
+        when(productRepository.findAllByCompanyId(companyId))
+                .thenReturn(products);
+
+        List<Product> result = productService.listProducts(companyId);
+
+        assertEquals(2, result.size());
+        assertEquals("Laptop", result.get(0).getName());
+        assertEquals("Keyboard", result.get(1).getName());
+
+        verify(productRepository).findAllByCompanyId(companyId);
+    }
+
+    @Test
+    void shouldGetProductByIdWhenProductExists() {
+        Product product = new Product(
+                productId,
+                companyId,
+                "SKU-001",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                true
+        );
+
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
+                .thenReturn(Optional.of(product));
+
+        Product result = productService.getProductById(companyId, productId);
+
+        assertEquals(productId, result.getId());
+        assertEquals(companyId, result.getCompanyId());
+        assertEquals("Laptop", result.getName());
+
+        verify(productRepository).findByCompanyIdAndId(companyId, productId);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenGettingNonExistingProduct() {
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
+                .thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.getProductById(companyId, productId)
+        );
+
+        verify(productRepository).findByCompanyIdAndId(companyId, productId);
     }
 }
