@@ -5,10 +5,12 @@ import com.retailflow.application.exception.DuplicateCategoryNameException;
 import com.retailflow.application.port.in.*;
 import com.retailflow.application.port.out.CategoryRepositoryPort;
 import com.retailflow.domain.model.Category;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class CategoryService implements CreateCategoryUseCase, UpdateCategoryUseCase, DeactivateCategoryUseCase, ListCategoriesUseCase, GetCategoryByIdUseCase {
 
     private final CategoryRepositoryPort repositoryPort;
