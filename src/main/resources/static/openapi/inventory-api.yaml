@@ -1,0 +1,449 @@
+openapi: 3.0.3
+
+info:
+  title: RetailFlow Inventory API
+  description: REST API contract for inventory and stock management in RetailFlow.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8081/api/v1
+    description: Local development server
+
+tags:
+  - name: Inventory
+    description: Inventory and stock movement management operations
+
+paths:
+  /inventory/products/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/ProductId'
+
+    get:
+      tags:
+        - Inventory
+      operationId: getInventory
+      summary: Get product inventory
+      description: Returns the current stock levels for the specified product.
+      responses:
+        '200':
+          description: Inventory retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+              example:
+                id: 7b0d4a8e-3f6c-4e2b-9a41-2f5c8d1e6b90
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                quantity: 25
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /inventory/products/{productId}/movements/inbound:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/ProductId'
+
+    post:
+      tags:
+        - Inventory
+      operationId: registerInboundStock
+      summary: Register inbound stock
+      description: Registers an inbound stock movement for the specified product. If no inventory record exists yet, it is created with the inbound quantity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockInboundRequest'
+            example:
+              quantity: 10
+              reason: Supplier delivery
+      responses:
+        '201':
+          description: Inbound stock movement registered successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementResponse'
+              example:
+                id: 9f8e7d6c-5b4a-4f3e-8d2c-1b0a9f8e7d60
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                type: INBOUND
+                quantityChange: 10
+                resultingStock: 35
+                occurredAt: '2026-12-30T10:15:30Z'
+                reason: Supplier delivery
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /inventory/products/{productId}/movements/outbound:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/ProductId'
+
+    post:
+      tags:
+        - Inventory
+      operationId: registerOutboundStock
+      summary: Register outbound stock
+      description: Registers an outbound stock movement for the specified product. The available stock must be sufficient to cover the requested quantity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockOutboundRequest'
+            example:
+              quantity: 4
+              reason: Customer order
+      responses:
+        '201':
+          description: Outbound stock movement registered successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementResponse'
+              example:
+                id: 6a5b4c3d-2e1f-4a9b-8c7d-6e5f4a3b2c10
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                type: OUTBOUND
+                quantityChange: -4
+                resultingStock: 31
+                occurredAt: '2026-12-30T11:30:00Z'
+                reason: Customer order
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /inventory/products/{productId}/movements/adjustment:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/ProductId'
+
+    post:
+      tags:
+        - Inventory
+      operationId: registerStockAdjustment
+      summary: Register stock adjustment
+      description: Registers a positive or negative adjustment to the stock of the specified product. The resulting stock cannot be negative.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentRequest'
+            example:
+              quantityChange: -2
+              reason: Damaged products
+      responses:
+        '201':
+          description: Stock adjustment registered successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementResponse'
+              example:
+                id: 3c2d1e0f-9a8b-4c7d-b6e5-4f3a2b1c0d90
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                type: ADJUSTMENT
+                quantityChange: -2
+                resultingStock: 29
+                occurredAt: '2026-12-30T12:00:00Z'
+                reason: Damaged products
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /inventory/products/{productId}/movements:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/ProductId'
+
+    get:
+      tags:
+        - Inventory
+      operationId: listStockMovements
+      summary: List stock movements
+      description: Returns the stock movement history for the specified product, ordered chronologically from oldest to newest.
+      responses:
+        '200':
+          description: Stock movements retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementListResponse'
+              example:
+                - id: 9f8e7d6c-5b4a-4f3e-8d2c-1b0a9f8e7d60
+                  companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                  productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                  type: INBOUND
+                  quantityChange: 10
+                  resultingStock: 35
+                  occurredAt: '2026-12-30T10:15:30Z'
+                  reason: Supplier delivery
+                - id: 6a5b4c3d-2e1f-4a9b-8c7d-6e5f4a3b2c10
+                  companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                  productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                  type: OUTBOUND
+                  quantityChange: -4
+                  resultingStock: 31
+                  occurredAt: '2026-12-30T11:30:00Z'
+                  reason: Customer order
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  parameters:
+    CompanyId:
+      name: X-Company-Id
+      in: header
+      required: true
+      description: UUID identifying the company that owns the inventory.
+      schema:
+        type: string
+        format: uuid
+      example: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      description: Unique product identifier.
+      schema:
+        type: string
+        format: uuid
+      example: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+
+  schemas:
+    InventoryResponse:
+      type: object
+      required:
+        - id
+        - companyId
+        - productId
+        - quantity
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique inventory identifier.
+        companyId:
+          type: string
+          format: uuid
+          description: Identifier of the company that owns the inventory.
+        productId:
+          type: string
+          format: uuid
+          description: Identifier of the product whose stock is tracked.
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Current available stock quantity. Cannot be negative.
+
+    StockInboundRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Number of units to add to stock. Must be greater than zero.
+          example: 10
+        reason:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional description or reason for the inbound movement.
+          example: Supplier delivery
+
+    StockOutboundRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Number of units to remove from stock. Must be greater than zero and cannot exceed available stock.
+          example: 4
+        reason:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional description or reason for the outbound movement.
+          example: Customer order
+
+    StockAdjustmentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - quantityChange
+      properties:
+        quantityChange:
+          type: integer
+          format: int32
+          not:
+            enum:
+              - 0
+          description: Non-zero quantity to adjust stock by. Positive values increase stock; negative values decrease it. The resulting stock cannot be negative.
+          example: -2
+        reason:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional description or reason for the adjustment.
+          example: Damaged products
+
+    StockMovementResponse:
+      type: object
+      required:
+        - id
+        - companyId
+        - productId
+        - type
+        - quantityChange
+        - resultingStock
+        - occurredAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique stock movement identifier.
+        companyId:
+          type: string
+          format: uuid
+          description: Identifier of the company that owns the movement.
+        productId:
+          type: string
+          format: uuid
+          description: Identifier of the product associated with the movement.
+        type:
+          type: string
+          enum:
+            - INBOUND
+            - OUTBOUND
+            - ADJUSTMENT
+          description: Type of stock movement.
+        quantityChange:
+          type: integer
+          format: int32
+          description: Signed variation applied to stock. Positive for inbound, negative for outbound, and non-zero for adjustments.
+          example: 10
+        resultingStock:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Stock quantity after applying the movement.
+          example: 35
+        occurredAt:
+          type: string
+          format: date-time
+          description: Date and time when the movement was registered.
+          example: '2026-12-30T10:15:30Z'
+        reason:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional description or reason for the movement.
+          example: Supplier delivery
+
+    StockMovementListResponse:
+      type: array
+      description: Stock movements ordered chronologically from oldest to newest.
+      items:
+        $ref: '#/components/schemas/StockMovementResponse'
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - code
+        - message
+      properties:
+        status:
+          type: integer
+          example: 400
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: The request contains invalid fields.
+
+  responses:
+    BadRequest:
+      description: Invalid request or validation error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 400
+            code: VALIDATION_ERROR
+            message: 'quantity: must be greater than or equal to 1'
+
+    NotFound:
+      description: Product or inventory not found for the specified company.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 404
+            code: PRODUCT_NOT_FOUND
+            message: Product not found
+
+    Conflict:
+      description: Insufficient stock or inventory business conflict.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 409
+            code: INSUFFICIENT_STOCK
+            message: Insufficient stock for outbound movement
+
+    InternalServerError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 500
+            code: INTERNAL_SERVER_ERROR
+            message: An unexpected error occurred
