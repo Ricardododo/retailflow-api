@@ -1,5 +1,7 @@
 package com.retailflow.infrastructure.adapter.in.web;
 
+import com.retailflow.application.exception.CategoryNotFoundException;
+import com.retailflow.application.exception.DuplicateCategoryNameException;
 import com.retailflow.application.exception.DuplicateProductSkuException;
 import com.retailflow.application.exception.ProductNotFoundException;
 import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
@@ -26,6 +28,22 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "PRODUCT_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateCategoryNameException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateCategoryName(
+            DuplicateCategoryNameException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, "CATEGORY_NAME_DUPLICATE", exception.getMessage()));
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCategoryNotFound(
+            CategoryNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "CATEGORY_NOT_FOUND", exception.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
