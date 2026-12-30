@@ -61,7 +61,7 @@ public class InventoryService implements
         validateProductBelongsToCompany(companyId, productId);
 
         Inventory inventory = inventoryRepositoryPort
-                .findByCompanyIdAndProductId(companyId, productId)
+                .findByCompanyIdAndProductIdForUpdate(companyId, productId)
                 .orElseGet(() -> createEmptyInventory(companyId, productId));
 
         inventory.increase(quantity);
@@ -95,7 +95,7 @@ public class InventoryService implements
         validateProductBelongsToCompany(companyId, productId);
 
         Inventory inventory = inventoryRepositoryPort
-                .findByCompanyIdAndProductId(companyId, productId)
+                .findByCompanyIdAndProductIdForUpdate(companyId, productId)
                 .orElseThrow(() -> new InventoryNotFoundException("Inventory not found"));
 
         if (quantity > inventory.getQuantity()) {
@@ -135,7 +135,7 @@ public class InventoryService implements
         validateProductBelongsToCompany(companyId, productId);
 
         Inventory inventory = inventoryRepositoryPort
-                .findByCompanyIdAndProductId(companyId, productId)
+                .findByCompanyIdAndProductIdForUpdate(companyId, productId)
                 .orElseGet(() -> createEmptyInventory(companyId, productId));
 
         long resultingQuantity = (long) inventory.getQuantity() + quantityChange;

@@ -116,7 +116,7 @@ public class InventoryServiceTest {
     void shouldRegisterInboundWhenInventoryExists() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -142,7 +142,7 @@ public class InventoryServiceTest {
 
         ArgumentCaptor<StockMovement> movementCaptor = ArgumentCaptor.forClass(StockMovement.class);
         InOrder order = inOrder(inventoryRepository);
-        order.verify(inventoryRepository).findByCompanyIdAndProductId(companyId, productId);
+        order.verify(inventoryRepository).findByCompanyIdAndProductIdForUpdate(companyId, productId);
         order.verify(inventoryRepository).saveInventory(inventory);
         order.verify(inventoryRepository).saveMovement(movementCaptor.capture());
         assertSame(result, movementCaptor.getValue());
@@ -151,7 +151,7 @@ public class InventoryServiceTest {
     @Test
     void shouldCreateInventoryWhenRegisteringInboundForNonExistingInventory() {
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.empty());
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -213,7 +213,7 @@ public class InventoryServiceTest {
     void shouldRegisterOutboundWhenStockIsAvailable() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -240,7 +240,7 @@ public class InventoryServiceTest {
     void shouldRejectOutboundWhenStockIsInsufficient() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
 
         assertThrows(InsufficientStockException.class, () ->
@@ -255,7 +255,7 @@ public class InventoryServiceTest {
     @Test
     void shouldRejectOutboundWhenInventoryDoesNotExist() {
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.empty());
 
         assertThrows(InventoryNotFoundException.class, () ->
@@ -282,7 +282,7 @@ public class InventoryServiceTest {
     void shouldRegisterPositiveStockAdjustment() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -308,7 +308,7 @@ public class InventoryServiceTest {
     void shouldRegisterNegativeStockAdjustment() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -333,7 +333,7 @@ public class InventoryServiceTest {
     @Test
     void shouldCreateInventoryWhenRegisteringPositiveAdjustmentForNonExistingInventory() {
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.empty());
         when(inventoryRepository.saveInventory(any(Inventory.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -372,7 +372,7 @@ public class InventoryServiceTest {
     void shouldRejectStockAdjustmentResultingInNegativeStock() {
         Inventory inventory = new Inventory(UUID.randomUUID(), companyId, productId, 10);
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.of(inventory));
 
         assertThrows(InsufficientStockException.class, () ->
@@ -387,7 +387,7 @@ public class InventoryServiceTest {
     @Test
     void shouldRejectNegativeStockAdjustmentWhenInventoryDoesNotExist() {
         givenProductExists();
-        when(inventoryRepository.findByCompanyIdAndProductId(companyId, productId))
+        when(inventoryRepository.findByCompanyIdAndProductIdForUpdate(companyId, productId))
                 .thenReturn(Optional.empty());
 
         assertThrows(InsufficientStockException.class, () ->

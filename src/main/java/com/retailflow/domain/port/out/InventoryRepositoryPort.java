@@ -11,6 +11,8 @@ public interface InventoryRepositoryPort {
 
     Optional<Inventory> findByCompanyIdAndProductId(UUID companyId, UUID productId);
 
+    Optional<Inventory> findByCompanyIdAndProductIdForUpdate(UUID companyId, UUID productId);
+
     Inventory saveInventory(Inventory inventory);
 
     StockMovement saveMovement(StockMovement movement);
