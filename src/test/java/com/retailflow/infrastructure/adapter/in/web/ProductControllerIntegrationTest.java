@@ -624,6 +624,55 @@ public class ProductControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").exists());
     }
 
+    @Test
+    void shouldReturnBadRequestWhenCompanyHeaderIsMissing() throws Exception {
+        mockMvc.perform(get("/api/v1/products"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenCompanyHeaderIsInvalid() throws Exception {
+        mockMvc.perform(get("/api/v1/products")
+                        .header("X-Company-Id", "not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenProductIdIsInvalid() throws Exception {
+        UUID companyId = UUID.randomUUID();
+
+        mockMvc.perform(get("/api/v1/products/not-a-uuid")
+                        .header("X-Company-Id", companyId.toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenRequestBodyIsMalformed() throws Exception {
+        UUID companyId = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{invalid-json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
     private UUID createCategory(UUID companyId, String name) throws Exception {
         String response = mockMvc.perform(post("/api/v1/categories")
                         .header("X-Company-Id", companyId.toString())
