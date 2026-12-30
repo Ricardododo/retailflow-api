@@ -12,6 +12,7 @@ public interface CreateProductUseCase {
             String sku,
             String name,
             String description,
-            BigDecimal price
+            BigDecimal price,
+            UUID categoryId
     );
 }

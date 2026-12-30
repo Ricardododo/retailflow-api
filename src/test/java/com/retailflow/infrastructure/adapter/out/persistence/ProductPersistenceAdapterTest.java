@@ -1,6 +1,8 @@
 package com.retailflow.infrastructure.adapter.out.persistence;
 
+import com.retailflow.application.port.out.CategoryRepositoryPort;
 import com.retailflow.application.port.out.ProductRepositoryPort;
+import com.retailflow.domain.model.Category;
 import com.retailflow.domain.model.Product;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,9 @@ public class ProductPersistenceAdapterTest {
 
     @Autowired
     private ProductJpaRepository productJpaRepository;
+
+    @Autowired
+    private CategoryRepositoryPort categoryRepositoryPort;
 
     @Test
     void shouldSaveAndRetrieveProduct() {
@@ -133,5 +138,70 @@ public class ProductPersistenceAdapterTest {
             productJpaRepository.saveAndFlush(ProductMapper.toEntity(firstProduct));
             productJpaRepository.saveAndFlush(ProductMapper.toEntity(secondProduct));
         });
+    }
+
+    @Test
+    void shouldPersistProductCategoryRelation() {
+        UUID companyId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+
+        Category category = new Category(
+                categoryId,
+                companyId,
+                "Electronics",
+                "Electronic products",
+                true
+        );
+        categoryRepositoryPort.save(category);
+
+        Product product = new Product(
+                productId,
+                companyId,
+                "SKU-005",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                categoryId,
+                true
+        );
+        productRepositoryPort.save(product);
+
+        Product retrieved = productRepositoryPort
+                .findByCompanyIdAndId(companyId, productId)
+                .orElseThrow();
+
+        assertEquals(categoryId, retrieved.getCategoryId());
+    }
+
+    @Test
+    void shouldEnforceProductCategoryBelongsToSameCompanyInDatabase() {
+        UUID companyA = UUID.randomUUID();
+        UUID companyB = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+
+        Category category = new Category(
+                categoryId,
+                companyA,
+                "Electronics",
+                "Electronic products",
+                true
+        );
+        categoryRepositoryPort.save(category);
+
+        Product product = new Product(
+                UUID.randomUUID(),
+                companyB,
+                "SKU-006",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                categoryId,
+                true
+        );
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+                productJpaRepository.saveAndFlush(ProductMapper.toEntity(product))
+        );
     }
 }

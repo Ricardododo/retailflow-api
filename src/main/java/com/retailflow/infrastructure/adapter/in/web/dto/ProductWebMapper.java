@@ -15,6 +15,7 @@ public class ProductWebMapper {
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
+                product.getCategoryId(),
                 product.isActive()
         );
     }

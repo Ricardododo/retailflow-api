@@ -1,6 +1,9 @@
 package com.retailflow.application.service;
 
+import com.retailflow.application.exception.InvalidProductCategoryException;
+import com.retailflow.application.port.out.CategoryRepositoryPort;
 import com.retailflow.application.port.out.ProductRepositoryPort;
+import com.retailflow.domain.model.Category;
 import com.retailflow.domain.model.Product;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +25,9 @@ public class ProductServiceTest {
     @Mock
     private ProductRepositoryPort productRepository;
 
+    @Mock
+    private CategoryRepositoryPort categoryRepository;
+
     private ProductService productService;
 
     private UUID companyId;
@@ -29,7 +35,7 @@ public class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
-        productService = new ProductService(productRepository);
+        productService = new ProductService(productRepository, categoryRepository);
         companyId = UUID.randomUUID();
         productId = UUID.randomUUID();
     }
@@ -47,15 +53,49 @@ public class ProductServiceTest {
                 "SKU-001",
                 "Laptop",
                 "Business laptop",
-                new BigDecimal("999.99")
+                new BigDecimal("999.99"),
+                null
         );
 
         assertNotNull(result.getId());
         assertEquals(companyId, result.getCompanyId());
         assertEquals("SKU-001", result.getSku());
         assertEquals("Laptop", result.getName());
+        assertNull(result.getCategoryId());
         assertTrue(result.isActive());
 
+        verify(productRepository).save(any(Product.class));
+        verifyNoInteractions(categoryRepository);
+    }
+
+    @Test
+    void shouldCreateProductWithActiveCategory() {
+        UUID categoryId = UUID.randomUUID();
+        Category category = new Category(
+                categoryId,
+                companyId,
+                "Electronics",
+                "Electronic products",
+                true
+        );
+
+        when(productRepository.existsByCompanyIdAndSku(companyId, "SKU-001"))
+                .thenReturn(false);
+        when(categoryRepository.findByCompanyIdAndId(companyId, categoryId))
+                .thenReturn(Optional.of(category));
+        when(productRepository.save(any(Product.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Product result = productService.createProduct(
+                companyId,
+                "SKU-001",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                categoryId
+        );
+
+        assertEquals(categoryId, result.getCategoryId());
         verify(productRepository).save(any(Product.class));
     }
 
@@ -70,7 +110,61 @@ public class ProductServiceTest {
                         "SKU-001",
                         "Laptop",
                         "Business laptop",
-                        new BigDecimal("999.99")
+                        new BigDecimal("999.99"),
+                        null
+                )
+        );
+
+        verify(productRepository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingProductWithNonExistentOrForeignCategory() {
+        UUID categoryId = UUID.randomUUID();
+
+        when(productRepository.existsByCompanyIdAndSku(companyId, "SKU-001"))
+                .thenReturn(false);
+        when(categoryRepository.findByCompanyIdAndId(companyId, categoryId))
+                .thenReturn(Optional.empty());
+
+        assertThrows(InvalidProductCategoryException.class, () ->
+                productService.createProduct(
+                        companyId,
+                        "SKU-001",
+                        "Laptop",
+                        "Business laptop",
+                        new BigDecimal("999.99"),
+                        categoryId
+                )
+        );
+
+        verify(productRepository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingProductWithInactiveCategory() {
+        UUID categoryId = UUID.randomUUID();
+        Category inactiveCategory = new Category(
+                categoryId,
+                companyId,
+                "Electronics",
+                "Electronic products",
+                false
+        );
+
+        when(productRepository.existsByCompanyIdAndSku(companyId, "SKU-001"))
+                .thenReturn(false);
+        when(categoryRepository.findByCompanyIdAndId(companyId, categoryId))
+                .thenReturn(Optional.of(inactiveCategory));
+
+        assertThrows(InvalidProductCategoryException.class, () ->
+                productService.createProduct(
+                        companyId,
+                        "SKU-001",
+                        "Laptop",
+                        "Business laptop",
+                        new BigDecimal("999.99"),
+                        categoryId
                 )
         );
 
@@ -99,14 +193,97 @@ public class ProductServiceTest {
                 productId,
                 "Gaming Laptop",
                 "Updated description",
-                new BigDecimal("1299.99")
+                new BigDecimal("1299.99"),
+                null
         );
 
         assertEquals("Gaming Laptop", result.getName());
         assertEquals("Updated description", result.getDescription());
         assertEquals(new BigDecimal("1299.99"), result.getPrice());
+        assertNull(result.getCategoryId());
 
         verify(productRepository).save(product);
+        verifyNoInteractions(categoryRepository);
+    }
+
+    @Test
+    void shouldUpdateProductWithActiveCategory() {
+        UUID categoryId = UUID.randomUUID();
+        UUID oldCategoryId = UUID.randomUUID();
+        Product product = new Product(
+                productId,
+                companyId,
+                "SKU-001",
+                "Laptop",
+                "Old description",
+                new BigDecimal("999.99"),
+                oldCategoryId,
+                true
+        );
+        Category category = new Category(
+                categoryId,
+                companyId,
+                "Electronics",
+                "Electronic products",
+                true
+        );
+
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
+                .thenReturn(Optional.of(product));
+        when(categoryRepository.findByCompanyIdAndId(companyId, categoryId))
+                .thenReturn(Optional.of(category));
+        when(productRepository.save(product)).thenReturn(product);
+
+        Product result = productService.updateProduct(
+                companyId,
+                productId,
+                "Gaming Laptop",
+                "Updated description",
+                new BigDecimal("1299.99"),
+                categoryId
+        );
+
+        assertEquals(categoryId, result.getCategoryId());
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingProductWithInactiveCategory() {
+        UUID categoryId = UUID.randomUUID();
+        Product product = new Product(
+                productId,
+                companyId,
+                "SKU-001",
+                "Laptop",
+                "Old description",
+                new BigDecimal("999.99"),
+                true
+        );
+        Category inactiveCategory = new Category(
+                categoryId,
+                companyId,
+                "Electronics",
+                "Electronic products",
+                false
+        );
+
+        when(productRepository.findByCompanyIdAndId(companyId, productId))
+                .thenReturn(Optional.of(product));
+        when(categoryRepository.findByCompanyIdAndId(companyId, categoryId))
+                .thenReturn(Optional.of(inactiveCategory));
+
+        assertThrows(InvalidProductCategoryException.class, () ->
+                productService.updateProduct(
+                        companyId,
+                        productId,
+                        "Gaming Laptop",
+                        "Updated description",
+                        new BigDecimal("1299.99"),
+                        categoryId
+                )
+        );
+
+        verify(productRepository, never()).save(any(Product.class));
     }
 
     @Test
@@ -120,7 +297,8 @@ public class ProductServiceTest {
                         productId,
                         "Gaming Laptop",
                         "Updated description",
-                        new BigDecimal("1299.99")
+                        new BigDecimal("1299.99"),
+                        null
                 )
         );
 

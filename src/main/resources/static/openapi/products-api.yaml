@@ -93,7 +93,7 @@ paths:
         - Products
       operationId: updateProduct
       summary: Update a product
-      description: Updates the product name, description and price. SKU cannot be changed.
+      description: Updates the product name, description, price and category. SKU cannot be changed.
       requestBody:
         required: true
         content:
@@ -183,6 +183,11 @@ components:
           minimum: 0
           multipleOf: 0.01
           description: Product price. Cannot be negative.
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional category belonging to the same company. Must exist and be active.
 
     UpdateProductRequest:
       type: object
@@ -203,6 +208,11 @@ components:
           type: number
           minimum: 0
           multipleOf: 0.01
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional category belonging to the same company. Must exist and be active.
 
     ProductResponse:
       type: object
@@ -230,6 +240,10 @@ components:
         price:
           type: number
           minimum: 0
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
         active:
           type: boolean
 

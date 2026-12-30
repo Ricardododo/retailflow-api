@@ -29,6 +29,9 @@ public class ProductEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal price;
 
+    @Column(name = "category_id")
+    private UUID categoryId;
+
     @Column(nullable = false)
     private boolean active;
 
@@ -42,6 +45,7 @@ public class ProductEntity {
             String name,
             String description,
             BigDecimal price,
+            UUID categoryId,
             boolean active
     ) {
         this.id = id;
@@ -50,6 +54,7 @@ public class ProductEntity {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.categoryId = categoryId;
         this.active = active;
     }
 
@@ -75,6 +80,10 @@ public class ProductEntity {
 
     public BigDecimal getPrice() {
         return price;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
     }
 
     public boolean isActive() {

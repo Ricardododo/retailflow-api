@@ -11,6 +11,7 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
+    private UUID categoryId;
     private boolean active;
 
     public Product(
@@ -20,6 +21,28 @@ public class Product {
             String name,
             String description,
             BigDecimal price,
+            boolean active
+    ) {
+        this(
+                id,
+                companyId,
+                sku,
+                name,
+                description,
+                price,
+                null,
+                active
+        );
+    }
+
+    public Product(
+            UUID id,
+            UUID companyId,
+            String sku,
+            String name,
+            String description,
+            BigDecimal price,
+            UUID categoryId,
             boolean active
     ) {
         if (id == null) {
@@ -44,10 +67,15 @@ public class Product {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.categoryId = categoryId;
         this.active = active;
     }
 
     public void update(String name, String description, BigDecimal price) {
+        update(name, description, price, this.categoryId);
+    }
+
+    public void update(String name, String description, BigDecimal price, UUID categoryId) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name cannot be null or blank");
         }
@@ -58,6 +86,7 @@ public class Product {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.categoryId = categoryId;
     }
 
     public void deactivate() {
@@ -86,6 +115,10 @@ public class Product {
 
     public BigDecimal getPrice() {
         return price;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
     }
 
     public boolean isActive() {

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public record CreateProductRequest(
 
@@ -22,7 +23,9 @@ public record CreateProductRequest(
 
         @NotNull
         @DecimalMin("0.00")
-        BigDecimal price
+        BigDecimal price,
+
+        UUID categoryId
 
 ) {
 }

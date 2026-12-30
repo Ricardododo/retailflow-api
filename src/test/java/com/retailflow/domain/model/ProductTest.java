@@ -241,4 +241,69 @@ public class ProductTest {
 
         assertNull(product.getDescription());
     }
+
+    @Test
+    void shouldCreateProductWithCategory() {
+        UUID categoryId = UUID.randomUUID();
+
+        Product product = new Product(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "SKU-003",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                categoryId,
+                true
+        );
+
+        assertEquals(categoryId, product.getCategoryId());
+    }
+
+    @Test
+    void shouldUpdateProductCategory() {
+        UUID categoryId = UUID.randomUUID();
+
+        Product product = new Product(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "SKU-004",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                true
+        );
+
+        product.update(
+                "Gaming Laptop",
+                "Updated description",
+                new BigDecimal("1299.99"),
+                categoryId
+        );
+
+        assertEquals(categoryId, product.getCategoryId());
+    }
+
+    @Test
+    void shouldRemoveProductCategoryWhenUpdatingWithNullCategory() {
+        Product product = new Product(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "SKU-005",
+                "Laptop",
+                "Business laptop",
+                new BigDecimal("999.99"),
+                UUID.randomUUID(),
+                true
+        );
+
+        product.update(
+                "Gaming Laptop",
+                "Updated description",
+                new BigDecimal("1299.99"),
+                null
+        );
+
+        assertNull(product.getCategoryId());
+    }
 }

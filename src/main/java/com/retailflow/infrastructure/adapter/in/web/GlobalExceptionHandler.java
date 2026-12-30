@@ -3,6 +3,7 @@ package com.retailflow.infrastructure.adapter.in.web;
 import com.retailflow.application.exception.CategoryNotFoundException;
 import com.retailflow.application.exception.DuplicateCategoryNameException;
 import com.retailflow.application.exception.DuplicateProductSkuException;
+import com.retailflow.application.exception.InvalidProductCategoryException;
 import com.retailflow.application.exception.ProductNotFoundException;
 import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,18 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "CATEGORY_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidProductCategoryException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidProductCategory(
+            InvalidProductCategoryException exception
+    ) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(
+                        400,
+                        "INVALID_PRODUCT_CATEGORY",
+                        exception.getMessage()
+                ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

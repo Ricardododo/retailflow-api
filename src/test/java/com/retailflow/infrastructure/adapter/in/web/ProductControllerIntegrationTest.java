@@ -473,4 +473,174 @@ public class ProductControllerIntegrationTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.message").exists());
     }
+
+    @Test
+    void shouldCreateProductWithCategory() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        UUID categoryId = createCategory(companyId, "Electronics");
+        String sku = "SKU-" + UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Laptop",
+                                "description": "Business laptop",
+                                "price": 999.99,
+                                "categoryId": "%s"
+                            }
+                            """.formatted(sku, categoryId)))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.sku").value(sku))
+                .andExpect(jsonPath("$.categoryId").value(categoryId.toString()));
+    }
+
+    @Test
+    void shouldUpdateProductCategory() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        UUID categoryId = createCategory(companyId, "Electronics");
+        String sku = "SKU-" + UUID.randomUUID();
+
+        String response = mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Laptop",
+                                "description": "Business laptop",
+                                "price": 999.99
+                            }
+                            """.formatted(sku)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        UUID productId = UUID.fromString(
+                com.jayway.jsonpath.JsonPath.read(response, "$.id")
+        );
+
+        mockMvc.perform(put("/api/v1/products/" + productId)
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "name": "Gaming Laptop",
+                                "description": "Updated description",
+                                "price": 1299.99,
+                                "categoryId": "%s"
+                            }
+                            """.formatted(categoryId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(categoryId.toString()));
+
+        mockMvc.perform(get("/api/v1/products/" + productId)
+                        .header("X-Company-Id", companyId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(categoryId.toString()));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenCreatingProductWithNonExistentCategory() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        String sku = "SKU-" + UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Laptop",
+                                "description": "Business laptop",
+                                "price": 999.99,
+                                "categoryId": "%s"
+                            }
+                            """.formatted(sku, UUID.randomUUID())))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_CATEGORY"))
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenCreatingProductWithAnotherCompanyCategory() throws Exception {
+        UUID companyA = UUID.randomUUID();
+        UUID companyB = UUID.randomUUID();
+        UUID categoryId = createCategory(companyA, "Electronics");
+        String sku = "SKU-" + UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyB.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Laptop",
+                                "description": "Business laptop",
+                                "price": 999.99,
+                                "categoryId": "%s"
+                            }
+                            """.formatted(sku, categoryId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_CATEGORY"))
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenCreatingProductWithInactiveCategory() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        UUID categoryId = createCategory(companyId, "Electronics");
+
+        mockMvc.perform(patch("/api/v1/categories/" + categoryId + "/deactivation")
+                        .header("X-Company-Id", companyId.toString()))
+                .andExpect(status().isNoContent());
+
+        String sku = "SKU-" + UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Laptop",
+                                "description": "Business laptop",
+                                "price": 999.99,
+                                "categoryId": "%s"
+                            }
+                            """.formatted(sku, categoryId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_CATEGORY"))
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    private UUID createCategory(UUID companyId, String name) throws Exception {
+        String response = mockMvc.perform(post("/api/v1/categories")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "name": "%s",
+                                "description": "Category for product tests"
+                            }
+                            """.formatted(name)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        return UUID.fromString(
+                com.jayway.jsonpath.JsonPath.read(response, "$.id")
+        );
+    }
 }

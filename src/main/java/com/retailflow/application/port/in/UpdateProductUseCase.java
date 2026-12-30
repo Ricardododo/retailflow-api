@@ -12,6 +12,7 @@ public interface UpdateProductUseCase {
             UUID productId,
             String name,
             String description,
-            BigDecimal price
+            BigDecimal price,
+            UUID categoryId
     );
 }

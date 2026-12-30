@@ -1,9 +1,12 @@
 package com.retailflow.application.service;
 
 import com.retailflow.application.exception.DuplicateProductSkuException;
+import com.retailflow.application.exception.InvalidProductCategoryException;
 import com.retailflow.application.exception.ProductNotFoundException;
 import com.retailflow.application.port.in.*;
+import com.retailflow.application.port.out.CategoryRepositoryPort;
 import com.retailflow.application.port.out.ProductRepositoryPort;
+import com.retailflow.domain.model.Category;
 import com.retailflow.domain.model.Product;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +18,14 @@ import java.util.List;
 public class ProductService implements CreateProductUseCase, UpdateProductUseCase, DeactivateProductUseCase, ListProductsUseCase, GetProductByIdUseCase {
 
     private final ProductRepositoryPort repositoryPort;
+    private final CategoryRepositoryPort categoryRepositoryPort;
 
-    public ProductService(ProductRepositoryPort repositoryPort) {
+    public ProductService(
+            ProductRepositoryPort repositoryPort,
+            CategoryRepositoryPort categoryRepositoryPort
+    ) {
         this.repositoryPort = repositoryPort;
+        this.categoryRepositoryPort = categoryRepositoryPort;
     }
 
     @Override
@@ -26,13 +34,16 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             String sku,
             String name,
             String description,
-            BigDecimal price
+            BigDecimal price,
+            UUID categoryId
     ) {
         if (repositoryPort.existsByCompanyIdAndSku(companyId, sku)){
             throw new DuplicateProductSkuException(
                     "A product with this SKU already exists for the company"
             );
         }
+
+        validateCategory(companyId, categoryId);
 
         Product product = new Product(
                 UUID.randomUUID(),
@@ -41,6 +52,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
                 name,
                 description,
                 price,
+                categoryId,
                 true
         );
         return repositoryPort.save(product);
@@ -52,13 +64,16 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             UUID productId,
             String name,
             String description,
-            BigDecimal price
+            BigDecimal price,
+            UUID categoryId
     ) {
         Product product = repositoryPort
                 .findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
-        product.update(name, description, price);
+        validateCategory(companyId, categoryId);
+
+        product.update(name, description, price, categoryId);
 
         return repositoryPort.save(product);
     }
@@ -86,5 +101,23 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
     public Product getProductById(UUID companyId, UUID productId) {
         return repositoryPort.findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
+    }
+
+    private void validateCategory(UUID companyId, UUID categoryId) {
+        if (categoryId == null) {
+            return;
+        }
+
+        Category category = categoryRepositoryPort
+                .findByCompanyIdAndId(companyId, categoryId)
+                .orElseThrow(() -> new InvalidProductCategoryException(
+                        "Product category not found for the company"
+                ));
+
+        if (!category.isActive()) {
+            throw new InvalidProductCategoryException(
+                    "Product category must be active"
+            );
+        }
     }
 }

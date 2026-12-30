@@ -11,6 +11,7 @@ public record ProductResponse(
         String name,
         String description,
         BigDecimal price,
+        UUID categoryId,
         boolean active
 ) {
 }

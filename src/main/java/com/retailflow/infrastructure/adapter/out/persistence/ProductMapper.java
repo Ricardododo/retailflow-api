@@ -15,6 +15,7 @@ public class ProductMapper {
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
+                product.getCategoryId(),
                 product.isActive()
         );
     }
@@ -27,6 +28,7 @@ public class ProductMapper {
                 entity.getName(),
                 entity.getDescription(),
                 entity.getPrice(),
+                entity.getCategoryId(),
                 entity.isActive()
         );
     }

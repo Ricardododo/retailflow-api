@@ -44,7 +44,8 @@ public class ProductController {
                 request.sku(),
                 request.name(),
                 request.description(),
-                request.price()
+                request.price(),
+                request.categoryId()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -85,7 +86,8 @@ public class ProductController {
                 productId,
                 request.name(),
                 request.description(),
-                request.price()
+                request.price(),
+                request.categoryId()
         );
 
         return ResponseEntity.ok(ProductWebMapper.toResponse(product));
