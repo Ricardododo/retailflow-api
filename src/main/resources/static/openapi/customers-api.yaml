@@ -1,0 +1,241 @@
+openapi: 3.0.3
+
+info:
+  title: RetailFlow Customers API
+  description: REST API contract for customer management in RetailFlow.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8081/api/v1
+    description: Local development server
+
+tags:
+  - name: Customers
+    description: Customer management operations
+
+paths:
+  /customers:
+    get:
+      tags:
+        - Customers
+      operationId: listCustomers
+      summary: List customers
+      description: Returns the customers belonging to the specified company.
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      responses:
+        '200':
+          description: Customers retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerResponse'
+              example:
+                - id: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                  companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                  name: Jane Doe
+                  email: jane.doe@example.com
+                  phone: '+34 600 123 456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Customers
+      operationId: registerCustomer
+      summary: Register a customer
+      description: Registers a new customer associated with the specified company.
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+            example:
+              name: Jane Doe
+              email: jane.doe@example.com
+              phone: '+34 600 123 456'
+      responses:
+        '201':
+          description: Customer registered successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+              example:
+                id: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                name: Jane Doe
+                email: jane.doe@example.com
+                phone: '+34 600 123 456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /customers/{customerId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/CustomerId'
+
+    get:
+      tags:
+        - Customers
+      operationId: getCustomerById
+      summary: Get a customer by ID
+      description: Returns a customer belonging to the specified company.
+      responses:
+        '200':
+          description: Customer retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+              example:
+                id: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                name: Jane Doe
+                email: jane.doe@example.com
+                phone: '+34 600 123 456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  parameters:
+    CompanyId:
+      name: X-Company-Id
+      in: header
+      required: true
+      description: UUID identifying the company that owns the customers.
+      schema:
+        type: string
+        format: uuid
+      example: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      description: Unique customer identifier.
+      schema:
+        type: string
+        format: uuid
+      example: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+
+  schemas:
+    CreateCustomerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Customer full name. Must not be blank.
+          example: Jane Doe
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: Customer email address. Must have a valid email format.
+          example: jane.doe@example.com
+        phone:
+          type: string
+          nullable: true
+          maxLength: 255
+          description: Optional customer phone number. Must not be blank when provided.
+          example: '+34 600 123 456'
+
+    CustomerResponse:
+      type: object
+      required:
+        - id
+        - companyId
+        - name
+        - email
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique customer identifier.
+        companyId:
+          type: string
+          format: uuid
+          description: Identifier of the company that owns the customer.
+        name:
+          type: string
+          description: Customer full name.
+        email:
+          type: string
+          format: email
+          description: Customer email address.
+        phone:
+          type: string
+          nullable: true
+          description: Optional customer phone number.
+          example: '+34 600 123 456'
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - code
+        - message
+      properties:
+        status:
+          type: integer
+          example: 400
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: The request contains invalid fields.
+
+  responses:
+    BadRequest:
+      description: Invalid request or validation error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 400
+            code: VALIDATION_ERROR
+            message: 'email: must be a well-formed email address'
+
+    NotFound:
+      description: Customer not found for the specified company.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 404
+            code: CUSTOMER_NOT_FOUND
+            message: Customer not found
+
+    InternalServerError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 500
+            code: INTERNAL_SERVER_ERROR
+            message: An unexpected error occurred
