@@ -8,6 +8,7 @@ import com.retailflow.application.exception.InsufficientStockException;
 import com.retailflow.application.exception.InvalidInventoryOperationException;
 import com.retailflow.application.exception.InvalidProductCategoryException;
 import com.retailflow.application.exception.InventoryNotFoundException;
+import com.retailflow.application.exception.OrderNotFoundException;
 import com.retailflow.application.exception.ProductNotFoundException;
 import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -60,6 +61,14 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "CUSTOMER_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleOrderNotFound(
+            OrderNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "ORDER_NOT_FOUND", exception.getMessage()));
     }
 
     @ExceptionHandler(InvalidProductCategoryException.class)

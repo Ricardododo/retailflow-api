@@ -4,6 +4,7 @@ import com.retailflow.application.exception.CustomerNotFoundException;
 import com.retailflow.application.exception.InsufficientStockException;
 import com.retailflow.application.exception.InvalidInventoryOperationException;
 import com.retailflow.application.exception.InventoryNotFoundException;
+import com.retailflow.application.exception.OrderNotFoundException;
 import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -53,6 +54,18 @@ class GlobalExceptionHandlerTest {
                 "Stock adjustment quantity change cannot be zero",
                 response.getBody().message()
         );
+    }
+
+    @Test
+    void shouldMapOrderNotFoundTo404() {
+        ResponseEntity<ErrorResponse> response = handler.handleOrderNotFound(
+                new OrderNotFoundException("Order not found")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(404, response.getBody().status());
+        assertEquals("ORDER_NOT_FOUND", response.getBody().code());
+        assertEquals("Order not found", response.getBody().message());
     }
 
     @Test
