@@ -66,10 +66,30 @@ public class InventoryPersistenceIntegrationTest {
 
             Inventory persistedInventory = inventoryService.getInventory(companyId, productId);
             assertEquals(5, persistedInventory.getQuantity());
+            assertEquals(
+                    5,
+                    jdbcTemplate.queryForObject(
+                            "SELECT quantity FROM inventories "
+                                    + "WHERE company_id = ? AND product_id = ?",
+                            Integer.class,
+                            companyId,
+                            productId
+                    )
+            );
 
             List<StockMovement> movements = inventoryService.listStockMovements(companyId, productId);
             assertEquals(1, movements.size());
             assertEquals(movement.getId(), movements.getFirst().getId());
+            assertEquals(
+                    1,
+                    jdbcTemplate.queryForObject(
+                            "SELECT COUNT(*) FROM stock_movements "
+                                    + "WHERE company_id = ? AND product_id = ?",
+                            Integer.class,
+                            companyId,
+                            productId
+                    )
+            );
         } finally {
             cleanup(companyId, productId);
         }
@@ -101,7 +121,27 @@ public class InventoryPersistenceIntegrationTest {
 
             Inventory persistedInventory = inventoryService.getInventory(companyId, productId);
             assertEquals(10, persistedInventory.getQuantity());
+            assertEquals(
+                    10,
+                    jdbcTemplate.queryForObject(
+                            "SELECT quantity FROM inventories "
+                                    + "WHERE company_id = ? AND product_id = ?",
+                            Integer.class,
+                            companyId,
+                            productId
+                    )
+            );
             assertTrue(inventoryService.listStockMovements(companyId, productId).isEmpty());
+            assertEquals(
+                    0,
+                    jdbcTemplate.queryForObject(
+                            "SELECT COUNT(*) FROM stock_movements "
+                                    + "WHERE company_id = ? AND product_id = ?",
+                            Integer.class,
+                            companyId,
+                            productId
+                    )
+            );
         } finally {
             cleanup(companyId, productId);
         }
