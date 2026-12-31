@@ -1,6 +1,7 @@
 package com.retailflow.infrastructure.adapter.in.web;
 
 import com.retailflow.application.exception.CategoryNotFoundException;
+import com.retailflow.application.exception.CustomerNotFoundException;
 import com.retailflow.application.exception.DuplicateCategoryNameException;
 import com.retailflow.application.exception.DuplicateProductSkuException;
 import com.retailflow.application.exception.InsufficientStockException;
@@ -51,6 +52,14 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "CATEGORY_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCustomerNotFound(
+            CustomerNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "CUSTOMER_NOT_FOUND", exception.getMessage()));
     }
 
     @ExceptionHandler(InvalidProductCategoryException.class)

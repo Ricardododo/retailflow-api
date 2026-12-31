@@ -1,5 +1,6 @@
 package com.retailflow.infrastructure.adapter.in.web;
 
+import com.retailflow.application.exception.CustomerNotFoundException;
 import com.retailflow.application.exception.InsufficientStockException;
 import com.retailflow.application.exception.InvalidInventoryOperationException;
 import com.retailflow.application.exception.InventoryNotFoundException;
@@ -52,6 +53,18 @@ class GlobalExceptionHandlerTest {
                 "Stock adjustment quantity change cannot be zero",
                 response.getBody().message()
         );
+    }
+
+    @Test
+    void shouldMapCustomerNotFoundTo404() {
+        ResponseEntity<ErrorResponse> response = handler.handleCustomerNotFound(
+                new CustomerNotFoundException("Customer not found")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(404, response.getBody().status());
+        assertEquals("CUSTOMER_NOT_FOUND", response.getBody().code());
+        assertEquals("Customer not found", response.getBody().message());
     }
 
     @Test
