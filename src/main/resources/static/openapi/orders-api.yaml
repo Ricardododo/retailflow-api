@@ -1,0 +1,339 @@
+openapi: 3.0.3
+
+info:
+  title: RetailFlow Orders API
+  description: REST API contract for order registration and queries in RetailFlow.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8081/api/v1
+    description: Local development server
+
+tags:
+  - name: Orders
+    description: Order registration and query operations
+
+paths:
+  /orders:
+    get:
+      tags:
+        - Orders
+      operationId: listOrders
+      summary: List orders
+      description: Returns the orders belonging to the specified company, including their lines and amounts.
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      responses:
+        '200':
+          description: Orders retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderResponse'
+              example:
+                - id: 0b6f4a2e-8c1d-4e7f-9a3b-5d2c1e0f9a80
+                  companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                  customerId: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                  lines:
+                    - productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                      quantity: 3
+                      unitPrice: 19.99
+                      lineAmount: 59.97
+                  totalAmount: 59.97
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Orders
+      operationId: registerOrder
+      summary: Register an order
+      description: >-
+        Registers a new order for the specified company and customer using the
+        product prices in effect at registration time. Unit prices, line amounts
+        and the order total are calculated and stored by the server, and stock is
+        automatically deducted for every line. If any line lacks sufficient stock,
+        the order is not registered and no stock is deducted.
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              customerId: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+              lines:
+                - productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                  quantity: 3
+      responses:
+        '201':
+          description: Order registered successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+              example:
+                id: 0b6f4a2e-8c1d-4e7f-9a3b-5d2c1e0f9a80
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                customerId: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                lines:
+                  - productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                    quantity: 3
+                    unitPrice: 19.99
+                    lineAmount: 59.97
+                totalAmount: 59.97
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/OrderId'
+
+    get:
+      tags:
+        - Orders
+      operationId: getOrderById
+      summary: Get an order by ID
+      description: Returns an order belonging to the specified company, including its lines and amounts.
+      responses:
+        '200':
+          description: Order retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+              example:
+                id: 0b6f4a2e-8c1d-4e7f-9a3b-5d2c1e0f9a80
+                companyId: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+                customerId: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+                lines:
+                  - productId: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+                    quantity: 3
+                    unitPrice: 19.99
+                    lineAmount: 59.97
+                totalAmount: 59.97
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  parameters:
+    CompanyId:
+      name: X-Company-Id
+      in: header
+      required: true
+      description: >-
+        UUID identifying the company that owns the orders. All order operations
+        are scoped to this company: customers, products, stock and orders from
+        other companies are not accessible.
+      schema:
+        type: string
+        format: uuid
+      example: 2c9b1f7a-6d3e-4a8f-b5c2-9e1d4f7a8b30
+
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: Unique order identifier.
+      schema:
+        type: string
+        format: uuid
+      example: 0b6f4a2e-8c1d-4e7f-9a3b-5d2c1e0f9a80
+
+  schemas:
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - customerId
+        - lines
+      properties:
+        customerId:
+          type: string
+          format: uuid
+          description: >-
+            Identifier of the customer placing the order. Must exist and belong
+            to the company identified by the companyId header.
+          example: 4f3a2b1c-0d9e-4a8b-b7c6-5d4e3f2a1b90
+        lines:
+          type: array
+          minItems: 1
+          description: >-
+            Order lines to register. Must contain at least one line. Every product
+            must exist and belong to the company identified by the companyId
+            header. Prices are not supplied by the client; the server uses the
+            product prices in effect at registration time.
+          items:
+            $ref: '#/components/schemas/OrderLineRequest'
+
+    OrderLineRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: string
+          format: uuid
+          description: >-
+            Identifier of the product to order. Must exist and belong to the
+            company identified by the companyId header.
+          example: 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: >-
+            Number of units to order. Must be greater than zero and must not
+            exceed the available stock for the product in the company.
+          example: 3
+
+    OrderResponse:
+      type: object
+      required:
+        - id
+        - companyId
+        - customerId
+        - lines
+        - totalAmount
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique order identifier.
+        companyId:
+          type: string
+          format: uuid
+          description: Identifier of the company that owns the order.
+        customerId:
+          type: string
+          format: uuid
+          description: Identifier of the customer who placed the order.
+        lines:
+          type: array
+          description: Lines included in the order.
+          items:
+            $ref: '#/components/schemas/OrderLineResponse'
+        totalAmount:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Sum of all line amounts in the order.
+          example: 59.97
+
+    OrderLineResponse:
+      type: object
+      required:
+        - productId
+        - quantity
+        - unitPrice
+        - lineAmount
+      properties:
+        productId:
+          type: string
+          format: uuid
+          description: Identifier of the ordered product.
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Number of units ordered.
+          example: 3
+        unitPrice:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Product unit price applied when the order was registered.
+          example: 19.99
+        lineAmount:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Total amount for the line, calculated as quantity multiplied by unitPrice.
+          example: 59.97
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - code
+        - message
+      properties:
+        status:
+          type: integer
+          example: 400
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: The request contains invalid fields.
+
+  responses:
+    BadRequest:
+      description: Invalid request, malformed body or validation error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 400
+            code: VALIDATION_ERROR
+            message: 'quantity: must be greater than or equal to 1'
+
+    NotFound:
+      description: >-
+        Order, customer, product or inventory not found for the specified
+        company. Depending on the missing resource, the error code is
+        ORDER_NOT_FOUND, CUSTOMER_NOT_FOUND, PRODUCT_NOT_FOUND or
+        INVENTORY_NOT_FOUND.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 404
+            code: ORDER_NOT_FOUND
+            message: Order not found
+
+    Conflict:
+      description: >-
+        Insufficient stock to fulfill the order. The order is not registered and
+        no stock is deducted.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 409
+            code: INSUFFICIENT_STOCK
+            message: Insufficient stock for product 5e1a9c3d-8b2f-4d7e-a6c1-3f9b2d4e8a70
+
+    InternalServerError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 500
+            code: INTERNAL_SERVER_ERROR
+            message: An unexpected error occurred
