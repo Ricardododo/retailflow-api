@@ -3,7 +3,10 @@ package com.retailflow.infrastructure.adapter.in.web;
 import com.retailflow.application.exception.CategoryNotFoundException;
 import com.retailflow.application.exception.DuplicateCategoryNameException;
 import com.retailflow.application.exception.DuplicateProductSkuException;
+import com.retailflow.application.exception.InsufficientStockException;
+import com.retailflow.application.exception.InvalidInventoryOperationException;
 import com.retailflow.application.exception.InvalidProductCategoryException;
+import com.retailflow.application.exception.InventoryNotFoundException;
 import com.retailflow.application.exception.ProductNotFoundException;
 import com.retailflow.infrastructure.adapter.in.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -58,6 +61,42 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(
                         400,
                         "INVALID_PRODUCT_CATEGORY",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(InventoryNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleInventoryNotFound(
+            InventoryNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        404,
+                        "INVENTORY_NOT_FOUND",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientStock(
+            InsufficientStockException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        409,
+                        "INSUFFICIENT_STOCK",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(InvalidInventoryOperationException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidInventoryOperation(
+            InvalidInventoryOperationException exception
+    ) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(
+                        400,
+                        "INVALID_INVENTORY_OPERATION",
                         exception.getMessage()
                 ));
     }
