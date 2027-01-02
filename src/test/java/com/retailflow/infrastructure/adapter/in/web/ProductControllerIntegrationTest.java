@@ -673,6 +673,85 @@ public class ProductControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
+    @Test
+    void shouldReturnBadRequestWhenCreatingProductWithMoreThanTwoPriceDecimals() throws Exception {
+        UUID companyId = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Price scale product",
+                                "price": 10.999
+                            }
+                            """.formatted("SKU-" + UUID.randomUUID())))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("price")));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenUpdatingProductWithMoreThanTwoPriceDecimals() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        String response = mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Price scale product",
+                                "price": 10.00
+                            }
+                            """.formatted("SKU-" + UUID.randomUUID())))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String productId = com.jayway.jsonpath.JsonPath.read(response, "$.id");
+
+        mockMvc.perform(put("/api/v1/products/" + productId)
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "name": "Price scale product",
+                                "price": 10.999
+                            }
+                            """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("price")));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenRequestContainsUnknownProperty() throws Exception {
+        UUID companyId = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/products")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "sku": "%s",
+                                "name": "Unknown property product",
+                                "price": 10.00,
+                                "unexpectedProperty": true
+                            }
+                            """.formatted("SKU-" + UUID.randomUUID())))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
     private UUID createCategory(UUID companyId, String name) throws Exception {
         String response = mockMvc.perform(post("/api/v1/categories")
                         .header("X-Company-Id", companyId.toString())

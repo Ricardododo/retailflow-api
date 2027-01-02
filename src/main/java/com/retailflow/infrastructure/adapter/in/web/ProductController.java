@@ -1,7 +1,15 @@
-package com.retailflow.infrastructure.adapter.in.web.dto;
+package com.retailflow.infrastructure.adapter.in.web;
 
-import com.retailflow.application.port.in.*;
+import com.retailflow.application.port.in.CreateProductUseCase;
+import com.retailflow.application.port.in.DeactivateProductUseCase;
+import com.retailflow.application.port.in.GetProductByIdUseCase;
+import com.retailflow.application.port.in.ListProductsUseCase;
+import com.retailflow.application.port.in.UpdateProductUseCase;
 import com.retailflow.domain.model.Product;
+import com.retailflow.infrastructure.adapter.in.web.dto.CreateProductRequest;
+import com.retailflow.infrastructure.adapter.in.web.dto.ProductResponse;
+import com.retailflow.infrastructure.adapter.in.web.dto.ProductWebMapper;
+import com.retailflow.infrastructure.adapter.in.web.dto.UpdateProductRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

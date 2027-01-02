@@ -1,6 +1,6 @@
 package com.retailflow.infrastructure.adapter.in.web.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 public record StockMovementResponse(
@@ -11,7 +11,7 @@ public record StockMovementResponse(
         String type,
         int quantityChange,
         int resultingStock,
-        LocalDateTime occurredAt,
+        Instant occurredAt,
         String reason
 ) {
 }

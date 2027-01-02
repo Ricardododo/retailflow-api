@@ -63,7 +63,9 @@ public class InventoryControllerIntegrationTest {
                 .andExpect(jsonPath("$.type").value("INBOUND"))
                 .andExpect(jsonPath("$.quantityChange").value(10))
                 .andExpect(jsonPath("$.resultingStock").value(10))
-                .andExpect(jsonPath("$.occurredAt").exists())
+                .andExpect(jsonPath("$.occurredAt").value(
+                        org.hamcrest.Matchers.matchesPattern("\\d{4}-\\d{2}-\\d{2}T.*Z")
+                ))
                 .andExpect(jsonPath("$.reason").value("Supplier delivery"));
 
         mockMvc.perform(get("/api/v1/inventory/products/" + productId)

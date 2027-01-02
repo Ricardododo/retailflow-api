@@ -3,6 +3,7 @@ package com.retailflow.infrastructure.adapter.in.web.dto;
 import com.retailflow.domain.model.Inventory;
 import com.retailflow.domain.model.StockMovement;
 
+import java.time.ZoneId;
 import java.util.List;
 
 public class InventoryWebMapper {
@@ -27,7 +28,9 @@ public class InventoryWebMapper {
                 movement.getType().name(),
                 movement.getQuantityChange(),
                 movement.getResultingStock(),
-                movement.getOccurredAt(),
+                movement.getOccurredAt()
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant(),
                 movement.getReason()
         );
     }

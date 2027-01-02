@@ -81,6 +81,36 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void shouldMapUnknownResourceTo404() {
+        ResponseEntity<ErrorResponse> response = handler.handleNoResourceFound();
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(404, response.getBody().status());
+        assertEquals("NOT_FOUND", response.getBody().code());
+        assertEquals("Resource not found", response.getBody().message());
+    }
+
+    @Test
+    void shouldMapUnsupportedMethodTo405() {
+        ResponseEntity<ErrorResponse> response = handler.handleMethodNotSupported();
+
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());
+        assertEquals(405, response.getBody().status());
+        assertEquals("METHOD_NOT_ALLOWED", response.getBody().code());
+        assertEquals("Method not allowed", response.getBody().message());
+    }
+
+    @Test
+    void shouldMapUnsupportedMediaTypeTo415() {
+        ResponseEntity<ErrorResponse> response = handler.handleMediaTypeNotSupported();
+
+        assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, response.getStatusCode());
+        assertEquals(415, response.getBody().status());
+        assertEquals("UNSUPPORTED_MEDIA_TYPE", response.getBody().code());
+        assertEquals("Unsupported media type", response.getBody().message());
+    }
+
+    @Test
     void shouldMapUnexpectedErrorTo500WithoutExposingInternalDetails() {
         ResponseEntity<ErrorResponse> response = handler.handleUnexpectedError();
 
