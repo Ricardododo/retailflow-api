@@ -37,6 +37,8 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             BigDecimal price,
             UUID categoryId
     ) {
+        validateCompanyId(companyId);
+
         if (repositoryPort.existsByCompanyIdAndSku(companyId, sku)){
             throw new DuplicateProductSkuException(
                     "A product with this SKU already exists for the company"
@@ -67,6 +69,9 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             BigDecimal price,
             UUID categoryId
     ) {
+        validateCompanyId(companyId);
+        validateProductId(productId);
+
         Product product = repositoryPort
                 .findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
@@ -83,6 +88,9 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
             UUID companyId,
             UUID productId
     ) {
+        validateCompanyId(companyId);
+        validateProductId(productId);
+
         Product product = repositoryPort
                 .findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
@@ -94,13 +102,30 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
 
     @Override
     public List<Product> listProducts(UUID companyId) {
+        validateCompanyId(companyId);
+
         return repositoryPort.findAllByCompanyId(companyId);
     }
 
     @Override
     public Product getProductById(UUID companyId, UUID productId) {
+        validateCompanyId(companyId);
+        validateProductId(productId);
+
         return repositoryPort.findByCompanyIdAndId(companyId, productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
+    }
+
+    private void validateCompanyId(UUID companyId) {
+        if (companyId == null) {
+            throw new IllegalArgumentException("Company ID cannot be null");
+        }
+    }
+
+    private void validateProductId(UUID productId) {
+        if (productId == null) {
+            throw new IllegalArgumentException("Product ID cannot be null");
+        }
     }
 
     private void validateCategory(UUID companyId, UUID categoryId) {

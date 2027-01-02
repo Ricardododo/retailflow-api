@@ -394,6 +394,14 @@ public class ProductControllerIntegrationTest {
                         .content(updateRequest))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PRODUCT_NOT_FOUND"));
+
+        mockMvc.perform(get("/api/v1/products/" + productId)
+                        .header("X-Company-Id", companyA.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Original product"))
+                .andExpect(jsonPath("$.description").value("Original description"))
+                .andExpect(jsonPath("$.price").value(19.99))
+                .andExpect(jsonPath("$.active").value(true));
     }
     @Test
     void shouldNotAllowCompanyToDeactivateAnotherCompanyProduct() throws Exception {

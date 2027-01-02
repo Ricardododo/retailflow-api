@@ -25,6 +25,8 @@ public class CategoryService implements CreateCategoryUseCase, UpdateCategoryUse
             String name,
             String description
     ) {
+        validateCompanyId(companyId);
+
         if (repositoryPort.existsByCompanyIdAndName(companyId, name)) {
             throw new DuplicateCategoryNameException(
                     "A category with this name already exists for the company"
@@ -48,6 +50,9 @@ public class CategoryService implements CreateCategoryUseCase, UpdateCategoryUse
             String name,
             String description
     ) {
+        validateCompanyId(companyId);
+        validateCategoryId(categoryId);
+
         Category category = repositoryPort
                 .findByCompanyIdAndId(companyId, categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
@@ -68,6 +73,9 @@ public class CategoryService implements CreateCategoryUseCase, UpdateCategoryUse
             UUID companyId,
             UUID categoryId
     ) {
+        validateCompanyId(companyId);
+        validateCategoryId(categoryId);
+
         Category category = repositoryPort
                 .findByCompanyIdAndId(companyId, categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
@@ -79,12 +87,29 @@ public class CategoryService implements CreateCategoryUseCase, UpdateCategoryUse
 
     @Override
     public List<Category> listCategories(UUID companyId) {
+        validateCompanyId(companyId);
+
         return repositoryPort.findAllByCompanyId(companyId);
     }
 
     @Override
     public Category getCategoryById(UUID companyId, UUID categoryId) {
+        validateCompanyId(companyId);
+        validateCategoryId(categoryId);
+
         return repositoryPort.findByCompanyIdAndId(companyId, categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
+    }
+
+    private void validateCompanyId(UUID companyId) {
+        if (companyId == null) {
+            throw new IllegalArgumentException("Company ID cannot be null");
+        }
+    }
+
+    private void validateCategoryId(UUID categoryId) {
+        if (categoryId == null) {
+            throw new IllegalArgumentException("Category ID cannot be null");
+        }
     }
 }

@@ -409,4 +409,61 @@ public class ProductServiceTest {
 
         verify(productRepository).findByCompanyIdAndId(companyId, productId);
     }
+
+    @Test
+    void shouldRejectNullCompanyIdOnProductOperations() {
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.createProduct(
+                        null,
+                        "SKU-001",
+                        "Laptop",
+                        "Business laptop",
+                        new BigDecimal("999.99"),
+                        null
+                )
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.listProducts(null)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.getProductById(null, productId)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.updateProduct(
+                        null,
+                        productId,
+                        "Gaming Laptop",
+                        "Updated description",
+                        new BigDecimal("1299.99"),
+                        null
+                )
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.deactivateProduct(null, productId)
+        );
+
+        verifyNoInteractions(productRepository, categoryRepository);
+    }
+
+    @Test
+    void shouldRejectNullProductIdOnProductLookupAndMutation() {
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.getProductById(companyId, null)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.updateProduct(
+                        companyId,
+                        null,
+                        "Gaming Laptop",
+                        "Updated description",
+                        new BigDecimal("1299.99"),
+                        null
+                )
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                productService.deactivateProduct(companyId, null)
+        );
+
+        verifyNoInteractions(productRepository, categoryRepository);
+    }
 }

@@ -247,4 +247,40 @@ public class CategoryServiceTest {
 
         verify(categoryRepository).findByCompanyIdAndId(companyId, categoryId);
     }
+
+    @Test
+    void shouldRejectNullCompanyIdOnCategoryOperations() {
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.createCategory(null, "Electronics", "Electronic products")
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.listCategories(null)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.getCategoryById(null, categoryId)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.updateCategory(null, categoryId, "Technology", "New description")
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.deactivateCategory(null, categoryId)
+        );
+
+        verifyNoInteractions(categoryRepository);
+    }
+
+    @Test
+    void shouldRejectNullCategoryIdOnCategoryLookupAndMutation() {
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.getCategoryById(companyId, null)
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.updateCategory(companyId, null, "Technology", "New description")
+        );
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryService.deactivateCategory(companyId, null)
+        );
+
+        verifyNoInteractions(categoryRepository);
+    }
 }

@@ -376,6 +376,34 @@ public class OrderPersistenceAdapterTest {
         );
     }
 
+    @Test
+    void shouldRejectOrderLineWithOrderFromAnotherCompanyInDatabase() {
+        UUID companyA = UUID.randomUUID();
+        UUID companyB = UUID.randomUUID();
+        UUID customerA = createCustomer(companyA);
+        UUID productB = createProduct(companyB);
+        OrderEntity orderA = new OrderEntity(
+                UUID.randomUUID(),
+                companyA,
+                customerA,
+                new BigDecimal("10.00")
+        );
+        orderA.addLine(new OrderLineEntity(
+                UUID.randomUUID(),
+                orderA,
+                companyB,
+                productB,
+                0,
+                1,
+                new BigDecimal("10.00"),
+                new BigDecimal("10.00")
+        ));
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+                orderJpaRepository.saveAndFlush(orderA)
+        );
+    }
+
     private UUID createCustomer(UUID companyId) {
         UUID customerId = UUID.randomUUID();
         customerRepositoryPort.save(new Customer(
